@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life RPG</title>
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #161628;
+    --surface2: #1e1e35;
+    --border: #2a2a4a;
+    --accent: #7c5cfc;
+    --accent2: #a78bfa;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --xp-bar: #7c5cfc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* HERO PANEL */
+  #hero-panel {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: none;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  #hero-panel.visible { display: flex; }
+  .hero-avatar {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), #ec4899);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: bold; color: #fff;
+    flex-shrink: 0;
+  }
+  .hero-info { flex: 1; min-width: 120px; }
+  .hero-name-level { display: flex; align-items: center; gap: 8px; }
+  .hero-name { font-weight: 700; font-size: 15px; }
+  .level-badge {
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .xp-bar-wrap { margin-top: 4px; }
+  .xp-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .xp-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    width: 200px;
+    max-width: 100%;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  #panel-home-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  #panel-home-btn:hover { border-color: var(--accent); color: var(--accent2); }
+
+  /* MAIN */
+  #app { flex: 1; padding: 24px 20px; max-width: 720px; margin: 0 auto; width: 100%; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* TYPOGRAPHY */
+  h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+  h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  h3 { font-size: 17px; font-weight: 600; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    margin-top: 24px;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .card:hover { border-color: var(--accent); background: var(--surface2); transform: translateY(-1px); }
+  .card-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .card-body { flex: 1; }
+  .card-title { font-weight: 600; font-size: 15px; }
+  .card-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .card-arrow { color: var(--muted); font-size: 18px; }
+
+  /* BUTTONS */
+  .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #6d4ef0; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent2); }
+  .btn-ghost {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 6px 10px;
+  }
+  .btn-ghost:hover { color: var(--text); }
+  .btn-success {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-success:hover { background: #059669; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+  .btn-add {
+    width: 100%;
+    padding: 14px;
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    margin-top: 8px;
+  }
+  .btn-add:hover { border-color: var(--accent); color: var(--accent2); background: var(--surface2); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .modal h3 { margin-bottom: 16px; }
+  .modal input, .modal textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 12px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal input:focus, .modal textarea:focus { border-color: var(--accent); }
+  .modal textarea { resize: vertical; min-height: 80px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+
+  /* BREADCRUMB */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .breadcrumb span { cursor: pointer; }
+  .breadcrumb span:hover { color: var(--accent2); text-decoration: underline; }
+  .breadcrumb .sep { color: var(--border); }
+  .breadcrumb .current { color: var(--text); cursor: default; }
+  .breadcrumb .current:hover { text-decoration: none; }
+
+  /* HERO SCREEN */
+  .hero-big-avatar {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--accent), #ec4899);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; font-weight: bold; color: #fff;
+    margin-bottom: 16px;
+  }
+  .xp-bar-big {
+    height: 10px;
+    background: var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+  }
+  .xp-bar-big .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 5px;
+    transition: width 0.5s ease;
+  }
+
+  /* LEVEL SCREEN */
+  .level-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .level-number {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--gold), #f97316);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: #fff;
+    flex-shrink: 0;
+  }
+  .season-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .season-progress-dots {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .dot.done { background: var(--green); }
+  .dot.current { background: var(--accent); }
+
+  /* STAGE SCREEN */
+  .stage-icon {
+    font-size: 40px;
+    margin-bottom: 12px;
+    display: block;
+    text-align: center;
+  }
+  .xp-reward-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(245,158,11,0.15);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: var(--gold);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .stage-textarea {
+    width: 100%;
+    min-height: 160px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    font-family: inherit;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+  .stage-textarea:focus { border-color: var(--accent); }
+  .stage-textarea:disabled { opacity: 0.7; background: var(--surface2); }
+  .done-label {
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* XP POPUP */
+  .xp-popup {
+    position: fixed;
+    pointer-events: none;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--gold);
+    text-shadow: 0 0 20px rgba(245,158,11,0.8);
+    z-index: 200;
+    animation: xpFloat 1.6s ease forwards;
+    white-space: nowrap;
+  }
+  @keyframes xpFloat {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    80% { opacity: 0.8; transform: translateY(-60px) scale(1.1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(1); }
+  }
+
+  /* LEVEL UP BANNER */
+  .levelup-banner {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: linear-gradient(135deg, #7c5cfc, #ec4899);
+    color: #fff;
+    border-radius: 20px;
+    padding: 32px 48px;
+    text-align: center;
+    z-index: 300;
+    animation: levelupAnim 2s ease forwards;
+    pointer-events: none;
+    box-shadow: 0 0 60px rgba(124,92,252,0.6);
+  }
+  .levelup-banner .big { font-size: 36px; font-weight: 900; }
+  .levelup-banner .sub { font-size: 18px; margin-top: 6px; opacity: 0.9; }
+  @keyframes levelupAnim {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(0.7); }
+    20% { opacity: 1; transform: translate(-50%,-50%) scale(1.05); }
+    70% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(0.9); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    #app { padding: 16px 12px; }
+    h1 { font-size: 22px; }
+    .xp-bar { width: 140px; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- HERO PANEL -->
+<div id="hero-panel">
+  <div class="hero-avatar" id="panel-avatar"></div>
+  <div class="hero-info">
+    <div class="hero-name-level">
+      <span class="hero-name" id="panel-hero-name"></span>
+      <span class="level-badge" id="panel-level"></span>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-label" id="panel-xp-label"></div>
+      <div class="xp-bar"><div class="xp-fill" id="panel-xp-fill"></div></div>
+    </div>
+  </div>
+  <button id="panel-home-btn" onclick="goHome()">Герои</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- SCREEN: HEROES LIST -->
+  <div class="screen active" id="screen-heroes">
+    <h1>⚔️ Life RPG</h1>
+    <p class="subtitle">Превращай цели в прокачку героя</p>
+    <div class="section-title">Твои герои</div>
+    <div id="heroes-list"></div>
+    <button class="btn-add" onclick="openCreateHero()">+ Создать нового героя</button>
+  </div>
+
+  <!-- SCREEN: HERO -->
+  <div class="screen" id="screen-hero">
+    <div class="breadcrumb">
+      <span onclick="goHome()">Герои</span>
+      <span class="sep">›</span>
+      <span class="current" id="bc-hero-name"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+      <div class="hero-big-avatar" id="hero-big-avatar"></div>
+      <div style="flex:1">
+        <h2 id="hero-screen-name"></h2>
+        <p id="hero-screen-desc" style="color:var(--muted);font-size:14px;margin-top:2px;"></p>
+        <div style="margin-top:12px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="level-badge" id="hero-screen-level"></span>
+            <span id="hero-screen-xp" style="font-size:13px;color:var(--muted);"></span>
+          </div>
+          <div class="xp-bar-big"><div class="xp-fill" id="hero-screen-xp-fill"></div></div>
+          <div style="font-size:12px;color:var(--muted);" id="hero-screen-xp-sub"></div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title">Квесты (цели)</div>
+    <div id="goals-list"></div>
+    <button class="btn-add" onclick="openCreateGoal()">+ Добавить новый квест</button>
+  </div>
+
+  <!-- SCREEN: GOAL -->
+  <div class="screen" id="screen-goal">
+    <div class="breadcrumb">
+      <span onclick="goHome()">Герои</span>
+      <span class="sep">›</span>
+      <span onclick="goToHero()" id="bc-goal-hero"></span>
+      <span class="sep">›</span>
+      <span class="current" id="bc-goal-name"></span>
+    </div>
+    <h2 id="goal-screen-name"></h2>
+    <p id="goal-screen-desc" style="color:var(--muted);font-size:14px;margin-bottom:20px;"></p>
+    <div id="season-info" style="margin-bottom:16px;"></div>
+    <div class="section-title">Уровни</div>
+    <div id="levels-list"></div>
+  </div>
+
+  <!-- SCREEN: LEVEL -->
+  <div class="screen" id="screen-level">
+    <div class="breadcrumb">
+      <span onclick="goHome()">Герои</span>
+      <span class="sep">›</span>
+      <span onclick="goToHero()" id="bc-level-hero"></span>
+      <span class="sep">›</span>
+      <span onclick="goToGoal()" id="bc-level-goal"></span>
+      <span class="sep">›</span>
+      <span class="current" id="bc-level-name"></span>
+    </div>
+    <div class="level-header">
+      <div class="level-number" id="level-number-badge"></div>
+      <div>
+        <h3 id="level-screen-title"></h3>
+        <div style="font-size:13px;color:var(--muted);" id="level-screen-sub"></div>
+      </div>
+    </div>
+    <div class="section-title">Этапы</div>
+    <div id="stages-list"></div>
+  </div>
+
+  <!-- SCREEN: STAGE -->
+  <div class="screen" id="screen-stage">
+    <div class="breadcrumb">
+      <span onclick="goHome()">Герои</span>
+      <span class="sep">›</span>
+      <span onclick="goToHero()" id="bc-stage-hero"></span>
+      <span class="sep">›</span>
+      <span onclick="goToGoal()" id="bc-stage-goal"></span>
+      <span class="sep">›</span>
+      <span onclick="goToLevel()" id="bc-stage-level"></span>
+      <span class="sep">›</span>
+      <span class="current" id="bc-stage-name"></span>
+    </div>
+    <span class="stage-icon" id="stage-icon"></span>
+    <div style="text-align:center;margin-bottom:8px;">
+      <h2 id="stage-screen-title"></h2>
+      <div style="color:var(--muted);font-size:14px;margin-top:4px;" id="stage-screen-sub"></div>
+    </div>
+    <div style="text-align:center;margin-bottom:20px;">
+      <span class="xp-reward-badge" id="stage-xp-badge"></span>
+    </div>
+    <textarea class="stage-textarea" id="stage-textarea" placeholder="Запиши свои мысли, план, или что угодно..."></textarea>
+    <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-success" id="stage-done-btn" onclick="completeStage()">✓ Готово</button>
+      <button class="btn btn-secondary" id="stage-save-btn" onclick="saveStageText()" style="display:none;">Сохранить</button>
+      <span class="done-label" id="stage-done-label" style="display:none;">✓ Выполнено — XP получен</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <h3 id="modal-title"></h3>
+    <input type="text" id="modal-name" placeholder="Название">
+    <textarea id="modal-desc" placeholder="Описание (необязательно)" style="display:none"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="confirmModal()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = loadState();
+let currentHeroId = null;
+let currentGoalId = null;
+let currentLevelId = null;
+let currentStageId = null;
+let modalMode = null; // 'hero' | 'goal'
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('life-rpg-v1');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { heroes: [] };
+}
+
+function saveState() {
+  localStorage.setItem('life-rpg-v1', JSON.stringify(state));
+}
+
+// ============================================================
+// XP / LEVEL FORMULA
+// ============================================================
+function xpForLevel(lvl) {
+  // Level 1 needs 0, level 2 needs 100, level 3 needs 250, etc.
+  // Formula: cumulative XP to reach level n = 100 * (n-1) + 25 * (n-1) * (n-2)
+  if (lvl <= 1) return 0;
+  const n = lvl - 1;
+  return 100 * n + 25 * n * (n - 1);
+}
+
+function calcLevel(xp) {
+  let lvl = 1;
+  while (xpForLevel(lvl + 1) <= xp) lvl++;
+  return lvl;
+}
+
+function xpProgress(xp) {
+  const lvl = calcLevel(xp);
+  const current = xp - xpForLevel(lvl);
+  const needed = xpForLevel(lvl + 1) - xpForLevel(lvl);
+  return { lvl, current, needed, pct: Math.min(100, Math.round(current / needed * 100)) };
+}
+
+function addXP(heroId, amount, btnEl) {
+  const hero = state.heroes.find(h => h.id === heroId);
+  if (!hero) return;
+  const before = calcLevel(hero.xp);
+  hero.xp += amount;
+  saveState();
+  const after = calcLevel(hero.xp);
+  updateHeroPanel();
+  showXPPopup(amount, btnEl);
+  if (after > before) {
+    setTimeout(() => showLevelUp(after), 600);
+  }
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function heroInitial(name) {
+  return (name || '?').charAt(0).toUpperCase();
+}
+
+function getHero() { return state.heroes.find(h => h.id === currentHeroId); }
+function getGoal() {
+  const h = getHero();
+  return h?.goals?.find(g => g.id === currentGoalId);
+}
+function getLevel() {
+  const g = getGoal();
+  return g?.levels?.find(l => l.id === currentLevelId);
+}
+function getStage() {
+  const l = getLevel();
+  return l?.stages?.find(s => s.id === currentStageId);
+}
+
+const STAGE_XP = [0, 10, 25, 50];
+const STAGE_ICONS = ['', '📖', '💡', '⚡'];
+const STAGE_LABELS = ['', 'Этап 1 — Начало', 'Этап 2 — Глубже', 'Этап 3 — Финал'];
+const STAGE_SUBS = ['', 'Запиши свои первые мысли о задаче', 'Углубись в детали', 'Подведи итог и закрепи результат'];
+
+// ============================================================
+// SCREENS
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ============================================================
+// HERO PANEL
+// ============================================================
+function updateHeroPanel() {
+  const hero = getHero();
+  const panel = document.getElementById('hero-panel');
+  if (!hero) { panel.classList.remove('visible'); return; }
+  panel.classList.add('visible');
+  document.getElementById('panel-avatar').textContent = heroInitial(hero.name);
+  document.getElementById('panel-hero-name').textContent = hero.name;
+  const p = xpProgress(hero.xp);
+  document.getElementById('panel-level').textContent = 'Ур. ' + p.lvl;
+  document.getElementById('panel-xp-label').textContent = `${hero.xp} XP — до уровня ${p.lvl+1}: ${p.needed - p.current} XP`;
+  document.getElementById('panel-xp-fill').style.width = p.pct + '%';
+}
+
+// ============================================================
+// SCREEN: HEROES
+// ============================================================
+function goHome() {
+  currentHeroId = null; currentGoalId = null; currentLevelId = null; currentStageId = null;
+  updateHeroPanel();
+  renderHeroes();
+  showScreen('heroes');
+}
+
+function renderHeroes() {
+  const list = document.getElementById('heroes-list');
+  if (!state.heroes.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">🧙</div><p>Нет героев. Создай своего первого!</p></div>`;
+    return;
+  }
+  list.innerHTML = state.heroes.map(h => {
+    const p = xpProgress(h.xp);
+    const goalCount = (h.goals || []).length;
+    return `<div class="card" onclick="openHero('${h.id}')">
+      <div class="card-icon" style="background:linear-gradient(135deg,#7c5cfc,#ec4899)">
+        <span style="color:#fff;font-weight:bold;font-size:18px;">${heroInitial(h.name)}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(h.name)}</div>
+        <div class="card-sub">Уровень ${p.lvl} · ${h.xp} XP · ${goalCount} квест${pluralGoal(goalCount)}</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+function pluralGoal(n) {
+  if (n === 1) return '';
+  if (n >= 2 && n <= 4) return 'а';
+  return 'ов';
+}
+
+// ============================================================
+// SCREEN: HERO
+// ============================================================
+function openHero(id) {
+  currentHeroId = id;
+  currentGoalId = null; currentLevelId = null; currentStageId = null;
+  updateHeroPanel();
+  renderHeroScreen();
+  showScreen('hero');
+}
+
+function goToHero() { openHero(currentHeroId); }
+
+function renderHeroScreen() {
+  const hero = getHero();
+  if (!hero) return;
+  document.getElementById('bc-hero-name').textContent = hero.name;
+  document.getElementById('hero-screen-name').textContent = hero.name;
+  document.getElementById('hero-big-avatar').textContent = heroInitial(hero.name);
+  document.getElementById('hero-screen-desc').textContent = hero.desc || '';
+  const p = xpProgress(hero.xp);
+  document.getElementById('hero-screen-level').textContent = 'Уровень ' + p.lvl;
+  document.getElementById('hero-screen-xp').textContent = `${hero.xp} XP`;
+  document.getElementById('hero-screen-xp-fill').style.width = p.pct + '%';
+  document.getElementById('hero-screen-xp-sub').textContent = `${p.current} / ${p.needed} до уровня ${p.lvl + 1}`;
+
+  const goals = hero.goals || [];
+  const list = document.getElementById('goals-list');
+  if (!goals.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">🎯</div><p>Нет квестов. Добавь первую цель!</p></div>`;
+    return;
+  }
+  list.innerHTML = goals.map(g => {
+    const levels = g.levels || [];
+    const done = levels.filter(l => l.done).length;
+    const total = levels.length;
+    return `<div class="card" onclick="openGoal('${g.id}')">
+      <div class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)">
+        <span style="font-size:18px;">🎯</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(g.name)}</div>
+        <div class="card-sub">${done} / ${total} уровней завершено</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// SCREEN: GOAL
+// ============================================================
+function openGoal(id) {
+  currentGoalId = id;
+  currentLevelId = null; currentStageId = null;
+  renderGoalScreen();
+  showScreen('goal');
+}
+
+function goToGoal() { openGoal(currentGoalId); }
+
+function renderGoalScreen() {
+  const hero = getHero();
+  const goal = getGoal();
+  if (!goal || !hero) return;
+  document.getElementById('bc-goal-hero').textContent = hero.name;
+  document.getElementById('bc-goal-name').textContent = goal.name;
+  document.getElementById('goal-screen-name').textContent = goal.name;
+  document.getElementById('goal-screen-desc').textContent = goal.desc || '';
+
+  const levels = goal.levels || [];
+  const doneLevels = levels.filter(l => l.done).length;
+  const seasonNum = Math.floor(doneLevels / 5) + 1;
+  const seasonDone = doneLevels % 5;
+
+  // Season info
+  const dots = Array.from({length: 5}, (_, i) => {
+    let cls = 'dot';
+    if (i < seasonDone) cls += ' done';
+    else if (i === seasonDone && levels.length > seasonDone + (seasonNum-1)*5) cls += ' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+  document.getElementById('season-info').innerHTML = `
+    <div class="season-badge">
+      <span>🌟 Сезон ${seasonNum}</span>
+      <div class="season-progress-dots">${dots}</div>
+      <span style="color:var(--text)">${seasonDone} / 5 уровней</span>
+    </div>`;
+
+  const list = document.getElementById('levels-list');
+  if (!levels.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📜</div><p>Первый уровень создастся автоматически...</p></div>`;
+    return;
+  }
+  list.innerHTML = levels.map(l => {
+    const stagesDone = (l.stages || []).filter(s => s.done).length;
+    const icon = l.done ? '✅' : (stagesDone > 0 ? '🔄' : '🔓');
+    const sub = l.done ? 'Завершён' : `${stagesDone} / 3 этапа`;
+    return `<div class="card" onclick="openLevel('${l.id}')">
+      <div class="card-icon" style="background:linear-gradient(135deg,#1e1e35,#2a2a4a)">
+        <span style="font-size:16px;">${icon}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Уровень ${l.num}</div>
+        <div class="card-sub">${sub}</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// SCREEN: LEVEL
+// ============================================================
+function openLevel(id) {
+  currentLevelId = id;
+  currentStageId = null;
+  renderLevelScreen();
+  showScreen('level');
+}
+
+function goToLevel() { openLevel(currentLevelId); }
+
+function renderLevelScreen() {
+  const hero = getHero();
+  const goal = getGoal();
+  const level = getLevel();
+  if (!level || !goal || !hero) return;
+
+  document.getElementById('bc-level-hero').textContent = hero.name;
+  document.getElementById('bc-level-goal').textContent = goal.name;
+  document.getElementById('bc-level-name').textContent = 'Уровень ' + level.num;
+  document.getElementById('level-number-badge').textContent = level.num;
+  document.getElementById('level-screen-title').textContent = `Уровень ${level.num}`;
+  const stages = level.stages || [];
+  const done = stages.filter(s => s.done).length;
+  document.getElementById('level-screen-sub').textContent = level.done ? 'Уровень завершён ✅' : `${done} / 3 этапа выполнено`;
+
+  const list = document.getElementById('stages-list');
+  if (!stages.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📖</div><p>Нет этапов</p></div>`;
+    return;
+  }
+  list.innerHTML = stages.map(s => {
+    const xp = STAGE_XP[s.num];
+    const icon = s.done ? '✅' : STAGE_ICONS[s.num];
+    const sub = s.done ? `+${xp} XP получено` : `+${xp} XP`;
+    return `<div class="card" onclick="openStage('${s.id}')">
+      <div class="card-icon" style="background:${s.done ? 'rgba(16,185,129,0.2)' : 'var(--surface2)'}; border: 1px solid ${s.done ? 'rgba(16,185,129,0.4)' : 'var(--border)'}">
+        <span style="font-size:18px;">${icon}</span>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${STAGE_LABELS[s.num]}</div>
+        <div class="card-sub">${sub}</div>
+      </div>
+      <div class="card-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// SCREEN: STAGE
+// ============================================================
+function openStage(id) {
+  currentStageId = id;
+  renderStageScreen();
+  showScreen('stage');
+}
+
+function renderStageScreen() {
+  const hero = getHero();
+  const goal = getGoal();
+  const level = getLevel();
+  const stage = getStage();
+  if (!stage) return;
+
+  document.getElementById('bc-stage-hero').textContent = hero.name;
+  document.getElementById('bc-stage-goal').textContent = goal.name;
+  document.getElementById('bc-stage-level').textContent = 'Уровень ' + level.num;
+  document.getElementById('bc-stage-name').textContent = STAGE_LABELS[stage.num];
+  document.getElementById('stage-icon').textContent = STAGE_ICONS[stage.num];
+  document.getElementById('stage-screen-title').textContent = STAGE_LABELS[stage.num];
+  document.getElementById('stage-screen-sub').textContent = STAGE_SUBS[stage.num];
+  document.getElementById('stage-xp-badge').textContent = `+${STAGE_XP[stage.num]} XP за выполнение`;
+
+  const ta = document.getElementById('stage-textarea');
+  const doneBtn = document.getElementById('stage-done-btn');
+  const saveBtn = document.getElementById('stage-save-btn');
+  const doneLabel = document.getElementById('stage-done-label');
+
+  ta.value = stage.text || '';
+  if (stage.done) {
+    doneBtn.disabled = true;
+    saveBtn.style.display = 'inline-flex';
+    doneLabel.style.display = 'inline';
+    ta.disabled = false;
+  } else {
+    doneBtn.disabled = false;
+    saveBtn.style.display = 'none';
+    doneLabel.style.display = 'none';
+    ta.disabled = false;
+  }
+}
+
+function completeStage() {
+  const stage = getStage();
+  const level = getLevel();
+  const goal = getGoal();
+  if (!stage || stage.done) return;
+
+  const ta = document.getElementById('stage-textarea');
+  stage.text = ta.value;
+  stage.done = true;
+
+  addXP(currentHeroId, STAGE_XP[stage.num], document.getElementById('stage-done-btn'));
+
+  // Check if level done (all 3 stages done)
+  const allDone = level.stages.length === 3 && level.stages.every(s => s.done);
+  if (allDone) {
+    level.done = true;
+    // Create next level
+    const nextNum = (goal.levels[goal.levels.length - 1]?.num || 0) + 1;
+    goal.levels.push(createLevel(nextNum));
+  } else if (stage.num < 3) {
+    // Create next stage
+    level.stages.push(createStage(stage.num + 1));
+  }
+
+  saveState();
+  renderStageScreen();
+
+  // Auto navigate to next
+  setTimeout(() => {
+    if (allDone) {
+      // Go to the new level
+      const newLevel = goal.levels[goal.levels.length - 1];
+      currentLevelId = newLevel.id;
+      currentStageId = newLevel.stages[0].id;
+      renderStageScreen();
+    } else if (stage.num < 3) {
+      const nextStage = level.stages.find(s => s.num === stage.num + 1);
+      if (nextStage) {
+        currentStageId = nextStage.id;
+        renderStageScreen();
+      }
+    }
+  }, 800);
+}
+
+function saveStageText() {
+  const stage = getStage();
+  if (!stage) return;
+  stage.text = document.getElementById('stage-textarea').value;
+  saveState();
+  const btn = document.getElementById('stage-save-btn');
+  btn.textContent = 'Сохранено ✓';
+  setTimeout(() => { btn.textContent = 'Сохранить'; }, 1500);
+}
+
+// ============================================================
+// FACTORIES
+// ============================================================
+function createHero(name, desc) {
+  return { id: uid(), name, desc: desc || '', xp: 0, goals: [] };
+}
+
+function createGoal(name, desc) {
+  const g = { id: uid(), name, desc: desc || '', levels: [] };
+  g.levels.push(createLevel(1));
+  return g;
+}
+
+function createLevel(num) {
+  const l = { id: uid(), num, done: false, stages: [] };
+  l.stages.push(createStage(1));
+  return l;
+}
+
+function createStage(num) {
+  return { id: uid(), num, done: false, text: '' };
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openCreateHero() {
+  modalMode = 'hero';
+  document.getElementById('modal-title').textContent = '🧙 Новый герой';
+  document.getElementById('modal-name').placeholder = 'Имя героя';
+  document.getElementById('modal-desc').style.display = 'block';
+  document.getElementById('modal-desc').placeholder = 'Описание (необязательно)';
+  document.getElementById('modal-name').value = '';
+  document.getElementById('modal-desc').value = '';
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('modal-name').focus(), 50);
+}
+
+function openCreateGoal() {
+  modalMode = 'goal';
+  document.getElementById('modal-title').textContent = '🎯 Новый квест';
+  document.getElementById('modal-name').placeholder = 'Название цели';
+  document.getElementById('modal-desc').style.display = 'block';
+  document.getElementById('modal-desc').placeholder = 'Описание (необязательно)';
+  document.getElementById('modal-name').value = '';
+  document.getElementById('modal-desc').value = '';
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('modal-name').focus(), 50);
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+function confirmModal() {
+  const name = document.getElementById('modal-name').value.trim();
+  if (!name) { document.getElementById('modal-name').focus(); return; }
+  const desc = document.getElementById('modal-desc').value.trim();
+
+  if (modalMode === 'hero') {
+    const hero = createHero(name, desc);
+    state.heroes.push(hero);
+    saveState();
+    document.getElementById('modal-overlay').classList.add('hidden');
+    renderHeroes();
+    openHero(hero.id);
+  } else if (modalMode === 'goal') {
+    const hero = getHero();
+    if (!hero) return;
+    if (!hero.goals) hero.goals = [];
+    const goal = createGoal(name, desc);
+    hero.goals.push(goal);
+    saveState();
+    document.getElementById('modal-overlay').classList.add('hidden');
+    renderHeroScreen();
+    openGoal(goal.id);
+    // Auto open first stage
+    const firstLevel = goal.levels[0];
+    if (firstLevel) {
+      currentLevelId = firstLevel.id;
+      const firstStage = firstLevel.stages[0];
+      if (firstStage) {
+        currentStageId = firstStage.id;
+        renderStageScreen();
+        showScreen('stage');
+      }
+    }
+  }
+}
+
+// ============================================================
+// EFFECTS
+// ============================================================
+function showXPPopup(amount, refEl) {
+  const popup = document.createElement('div');
+  popup.className = 'xp-popup';
+  popup.textContent = '+' + amount + ' XP';
+  let x = window.innerWidth / 2 - 40;
+  let y = window.innerHeight / 2;
+  if (refEl) {
+    const r = refEl.getBoundingClientRect();
+    x = r.left + r.width / 2 - 40;
+    y = r.top - 10;
+  }
+  popup.style.left = x + 'px';
+  popup.style.top = y + 'px';
+  document.body.appendChild(popup);
+  setTimeout(() => popup.remove(), 1700);
+}
+
+function showLevelUp(lvl) {
+  const el = document.createElement('div');
+  el.className = 'levelup-banner';
+  el.innerHTML = `<div class="big">⬆️ Уровень ${lvl}!</div><div class="sub">Герой стал сильнее</div>`;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2100);
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !document.getElementById('modal-overlay').classList.contains('hidden')) {
+    const t = e.target;
+    if (t.tagName === 'INPUT' || (t.tagName === 'TEXTAREA' && !e.shiftKey)) {
+      e.preventDefault();
+      confirmModal();
+    }
+  }
+  if (e.key === 'Escape' && !document.getElementById('modal-overlay').classList.contains('hidden')) {
+    document.getElementById('modal-overlay').classList.add('hidden');
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+renderHeroes();
+</script>
+</body>
+</html>
