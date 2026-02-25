@@ -396,6 +396,35 @@
     100% { opacity: 0; transform: translate(-50%,-50%) scale(0.9); }
   }
 
+  /* LANG SWITCHER */
+  .lang-switcher {
+    position: fixed;
+    top: 12px;
+    right: 16px;
+    display: flex;
+    gap: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    z-index: 50;
+  }
+  .lang-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .lang-btn:hover:not(.active) { color: var(--text); }
+
   /* RESPONSIVE */
   @media (max-width: 480px) {
     #app { padding: 16px 12px; }
@@ -411,6 +440,12 @@
 </head>
 <body>
 
+<!-- LANG SWITCHER -->
+<div class="lang-switcher">
+  <button class="lang-btn active" id="lang-ru" onclick="setLang('ru')">RU</button>
+  <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
+</div>
+
 <!-- HERO PANEL -->
 <div id="hero-panel">
   <div class="hero-avatar" id="panel-avatar"></div>
@@ -424,7 +459,7 @@
       <div class="xp-bar"><div class="xp-fill" id="panel-xp-fill"></div></div>
     </div>
   </div>
-  <button id="panel-home-btn" onclick="goHome()">Герои</button>
+  <button id="panel-home-btn" onclick="goHome()"></button>
 </div>
 
 <!-- APP -->
@@ -432,18 +467,18 @@
 
   <!-- SCREEN: HEROES LIST -->
   <div class="screen active" id="screen-heroes">
-    <h1>⚔️ Life RPG</h1>
-    <p class="subtitle">Превращай цели в прокачку героя</p>
-    <div class="section-title">Твои герои</div>
+    <h1 id="main-title"></h1>
+    <p class="subtitle" id="main-subtitle"></p>
+    <div class="section-title" id="heroes-section-title"></div>
     <div id="heroes-list"></div>
-    <button class="btn-add" onclick="openCreateHero()">+ Создать нового героя</button>
+    <button class="btn-add" id="create-hero-btn" onclick="openCreateHero()"></button>
   </div>
 
   <!-- SCREEN: HERO -->
   <div class="screen" id="screen-hero">
     <div class="breadcrumb">
-      <span onclick="goHome()">Герои</span>
-      <span class="sep">›</span>
+      <span onclick="goHome()" id="bc-heroes-link"></span>
+      <span class="sep">&rsaquo;</span>
       <span class="current" id="bc-hero-name"></span>
     </div>
     <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
@@ -461,36 +496,36 @@
         </div>
       </div>
     </div>
-    <div class="section-title">Квесты (цели)</div>
+    <div class="section-title" id="quests-section-title"></div>
     <div id="goals-list"></div>
-    <button class="btn-add" onclick="openCreateGoal()">+ Добавить новый квест</button>
+    <button class="btn-add" id="create-goal-btn" onclick="openCreateGoal()"></button>
   </div>
 
   <!-- SCREEN: GOAL -->
   <div class="screen" id="screen-goal">
     <div class="breadcrumb">
-      <span onclick="goHome()">Герои</span>
-      <span class="sep">›</span>
+      <span onclick="goHome()" id="bc-goal-heroes"></span>
+      <span class="sep">&rsaquo;</span>
       <span onclick="goToHero()" id="bc-goal-hero"></span>
-      <span class="sep">›</span>
+      <span class="sep">&rsaquo;</span>
       <span class="current" id="bc-goal-name"></span>
     </div>
     <h2 id="goal-screen-name"></h2>
     <p id="goal-screen-desc" style="color:var(--muted);font-size:14px;margin-bottom:20px;"></p>
     <div id="season-info" style="margin-bottom:16px;"></div>
-    <div class="section-title">Уровни</div>
+    <div class="section-title" id="levels-section-title"></div>
     <div id="levels-list"></div>
   </div>
 
   <!-- SCREEN: LEVEL -->
   <div class="screen" id="screen-level">
     <div class="breadcrumb">
-      <span onclick="goHome()">Герои</span>
-      <span class="sep">›</span>
+      <span onclick="goHome()" id="bc-level-heroes"></span>
+      <span class="sep">&rsaquo;</span>
       <span onclick="goToHero()" id="bc-level-hero"></span>
-      <span class="sep">›</span>
+      <span class="sep">&rsaquo;</span>
       <span onclick="goToGoal()" id="bc-level-goal"></span>
-      <span class="sep">›</span>
+      <span class="sep">&rsaquo;</span>
       <span class="current" id="bc-level-name"></span>
     </div>
     <div class="level-header">
@@ -500,21 +535,21 @@
         <div style="font-size:13px;color:var(--muted);" id="level-screen-sub"></div>
       </div>
     </div>
-    <div class="section-title">Этапы</div>
+    <div class="section-title" id="stages-section-title"></div>
     <div id="stages-list"></div>
   </div>
 
   <!-- SCREEN: STAGE -->
   <div class="screen" id="screen-stage">
     <div class="breadcrumb">
-      <span onclick="goHome()">Герои</span>
-      <span class="sep">›</span>
+      <span onclick="goHome()" id="bc-stage-heroes"></span>
+      <span class="sep">&rsaquo;</span>
       <span onclick="goToHero()" id="bc-stage-hero"></span>
-      <span class="sep">›</span>
+      <span class="sep">&rsaquo;</span>
       <span onclick="goToGoal()" id="bc-stage-goal"></span>
-      <span class="sep">›</span>
+      <span class="sep">&rsaquo;</span>
       <span onclick="goToLevel()" id="bc-stage-level"></span>
-      <span class="sep">›</span>
+      <span class="sep">&rsaquo;</span>
       <span class="current" id="bc-stage-name"></span>
     </div>
     <span class="stage-icon" id="stage-icon"></span>
@@ -525,11 +560,11 @@
     <div style="text-align:center;margin-bottom:20px;">
       <span class="xp-reward-badge" id="stage-xp-badge"></span>
     </div>
-    <textarea class="stage-textarea" id="stage-textarea" placeholder="Запиши свои мысли, план, или что угодно..."></textarea>
+    <textarea class="stage-textarea" id="stage-textarea"></textarea>
     <div style="margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-      <button class="btn btn-success" id="stage-done-btn" onclick="completeStage()">✓ Готово</button>
-      <button class="btn btn-secondary" id="stage-save-btn" onclick="saveStageText()" style="display:none;">Сохранить</button>
-      <span class="done-label" id="stage-done-label" style="display:none;">✓ Выполнено — XP получен</span>
+      <button class="btn btn-success" id="stage-done-btn" onclick="completeStage()"></button>
+      <button class="btn btn-secondary" id="stage-save-btn" onclick="saveStageText()" style="display:none;"></button>
+      <span class="done-label" id="stage-done-label" style="display:none;"></span>
     </div>
   </div>
 
@@ -539,16 +574,166 @@
 <div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
   <div class="modal" id="modal">
     <h3 id="modal-title"></h3>
-    <input type="text" id="modal-name" placeholder="Название">
-    <textarea id="modal-desc" placeholder="Описание (необязательно)" style="display:none"></textarea>
+    <input type="text" id="modal-name">
+    <textarea id="modal-desc" style="display:none"></textarea>
     <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
-      <button class="btn btn-primary" onclick="confirmModal()">Создать</button>
+      <button class="btn btn-secondary" id="modal-cancel-btn" onclick="closeModal()"></button>
+      <button class="btn btn-primary" id="modal-confirm-btn" onclick="confirmModal()"></button>
     </div>
   </div>
 </div>
 
 <script>
+// ============================================================
+// i18n
+// ============================================================
+const i18n = {
+  ru: {
+    title: '\u2694\uFE0F Life RPG',
+    subtitle: '\u041F\u0440\u0435\u0432\u0440\u0430\u0449\u0430\u0439 \u0446\u0435\u043B\u0438 \u0432 \u043F\u0440\u043E\u043A\u0430\u0447\u043A\u0443 \u0433\u0435\u0440\u043E\u044F',
+    yourHeroes: '\u0422\u0432\u043E\u0438 \u0433\u0435\u0440\u043E\u0438',
+    createHero: '+ \u0421\u043E\u0437\u0434\u0430\u0442\u044C \u043D\u043E\u0432\u043E\u0433\u043E \u0433\u0435\u0440\u043E\u044F',
+    heroes: '\u0413\u0435\u0440\u043E\u0438',
+    quests: '\u041A\u0432\u0435\u0441\u0442\u044B (\u0446\u0435\u043B\u0438)',
+    addQuest: '+ \u0414\u043E\u0431\u0430\u0432\u0438\u0442\u044C \u043D\u043E\u0432\u044B\u0439 \u043A\u0432\u0435\u0441\u0442',
+    levels: '\u0423\u0440\u043E\u0432\u043D\u0438',
+    stages: '\u042D\u0442\u0430\u043F\u044B',
+    level: '\u0423\u0440\u043E\u0432\u0435\u043D\u044C',
+    levelShort: '\u0423\u0440.',
+    done: '\u2713 \u0413\u043E\u0442\u043E\u0432\u043E',
+    save: '\u0421\u043E\u0445\u0440\u0430\u043D\u0438\u0442\u044C',
+    saved: '\u0421\u043E\u0445\u0440\u0430\u043D\u0435\u043D\u043E \u2713',
+    doneXP: '\u2713 \u0412\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u043E \u2014 XP \u043F\u043E\u043B\u0443\u0447\u0435\u043D',
+    xpForCompletion: 'XP \u0437\u0430 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435',
+    xpToLevel: '\u0434\u043E \u0443\u0440\u043E\u0432\u043D\u044F',
+    xpReceived: 'XP \u043F\u043E\u043B\u0443\u0447\u0435\u043D\u043E',
+    newHero: '\uD83E\uDDD9 \u041D\u043E\u0432\u044B\u0439 \u0433\u0435\u0440\u043E\u0439',
+    heroNamePh: '\u0418\u043C\u044F \u0433\u0435\u0440\u043E\u044F',
+    descPh: '\u041E\u043F\u0438\u0441\u0430\u043D\u0438\u0435 (\u043D\u0435\u043E\u0431\u044F\u0437\u0430\u0442\u0435\u043B\u044C\u043D\u043E)',
+    newQuest: '\uD83C\uDFAF \u041D\u043E\u0432\u044B\u0439 \u043A\u0432\u0435\u0441\u0442',
+    goalNamePh: '\u041D\u0430\u0437\u0432\u0430\u043D\u0438\u0435 \u0446\u0435\u043B\u0438',
+    cancel: '\u041E\u0442\u043C\u0435\u043D\u0430',
+    create: '\u0421\u043E\u0437\u0434\u0430\u0442\u044C',
+    noHeroes: '\u041D\u0435\u0442 \u0433\u0435\u0440\u043E\u0435\u0432. \u0421\u043E\u0437\u0434\u0430\u0439 \u0441\u0432\u043E\u0435\u0433\u043E \u043F\u0435\u0440\u0432\u043E\u0433\u043E!',
+    noQuests: '\u041D\u0435\u0442 \u043A\u0432\u0435\u0441\u0442\u043E\u0432. \u0414\u043E\u0431\u0430\u0432\u044C \u043F\u0435\u0440\u0432\u0443\u044E \u0446\u0435\u043B\u044C!',
+    noStages: '\u041D\u0435\u0442 \u044D\u0442\u0430\u043F\u043E\u0432',
+    firstLevelAuto: '\u041F\u0435\u0440\u0432\u044B\u0439 \u0443\u0440\u043E\u0432\u0435\u043D\u044C \u0441\u043E\u0437\u0434\u0430\u0441\u0442\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u0435\u0441\u043A\u0438...',
+    levelDone: '\u0423\u0440\u043E\u0432\u0435\u043D\u044C \u0437\u0430\u0432\u0435\u0440\u0448\u0451\u043D \u2705',
+    stagesOf3: '\u044D\u0442\u0430\u043F\u0430 \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u043E',
+    levelsCompleted: '\u0443\u0440\u043E\u0432\u043D\u0435\u0439 \u0437\u0430\u0432\u0435\u0440\u0448\u0435\u043D\u043E',
+    completed: '\u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D',
+    stagesCount: '\u044D\u0442\u0430\u043F\u0430',
+    season: '\u0421\u0435\u0437\u043E\u043D',
+    seasonLevels: '\u0443\u0440\u043E\u0432\u043D\u0435\u0439',
+    stageLabels: ['', '\u042D\u0442\u0430\u043F 1 \u2014 \u041D\u0430\u0447\u0430\u043B\u043E', '\u042D\u0442\u0430\u043F 2 \u2014 \u0413\u043B\u0443\u0431\u0436\u0435', '\u042D\u0442\u0430\u043F 3 \u2014 \u0424\u0438\u043D\u0430\u043B'],
+    stageSubs: ['', '\u0417\u0430\u043F\u0438\u0448\u0438 \u0441\u0432\u043E\u0438 \u043F\u0435\u0440\u0432\u044B\u0435 \u043C\u044B\u0441\u043B\u0438 \u043E \u0437\u0430\u0434\u0430\u0447\u0435', '\u0423\u0433\u043B\u0443\u0431\u0438\u0441\u044C \u0432 \u0434\u0435\u0442\u0430\u043B\u0438', '\u041F\u043E\u0434\u0432\u0435\u0434\u0438 \u0438\u0442\u043E\u0433 \u0438 \u0437\u0430\u043A\u0440\u0435\u043F\u0438 \u0440\u0435\u0437\u0443\u043B\u044C\u0442\u0430\u0442'],
+    textareaPh: '\u0417\u0430\u043F\u0438\u0448\u0438 \u0441\u0432\u043E\u0438 \u043C\u044B\u0441\u043B\u0438, \u043F\u043B\u0430\u043D, \u0438\u043B\u0438 \u0447\u0442\u043E \u0443\u0433\u043E\u0434\u043D\u043E...',
+    levelUp: '\u0423\u0440\u043E\u0432\u0435\u043D\u044C',
+    heroStronger: '\u0413\u0435\u0440\u043E\u0439 \u0441\u0442\u0430\u043B \u0441\u0438\u043B\u044C\u043D\u0435\u0435',
+    questPlural: function(n) {
+      if (n === 1) return '\u043A\u0432\u0435\u0441\u0442';
+      if (n >= 2 && n <= 4) return '\u043A\u0432\u0435\u0441\u0442\u0430';
+      return '\u043A\u0432\u0435\u0441\u0442\u043E\u0432';
+    }
+  },
+  en: {
+    title: '\u2694\uFE0F Life RPG',
+    subtitle: 'Turn your goals into hero progression',
+    yourHeroes: 'Your heroes',
+    createHero: '+ Create new hero',
+    heroes: 'Heroes',
+    quests: 'Quests (goals)',
+    addQuest: '+ Add new quest',
+    levels: 'Levels',
+    stages: 'Stages',
+    level: 'Level',
+    levelShort: 'Lv.',
+    done: '\u2713 Done',
+    save: 'Save',
+    saved: 'Saved \u2713',
+    doneXP: '\u2713 Completed \u2014 XP earned',
+    xpForCompletion: 'XP for completion',
+    xpToLevel: 'to level',
+    xpReceived: 'XP earned',
+    newHero: '\uD83E\uDDD9 New hero',
+    heroNamePh: 'Hero name',
+    descPh: 'Description (optional)',
+    newQuest: '\uD83C\uDFAF New quest',
+    goalNamePh: 'Goal name',
+    cancel: 'Cancel',
+    create: 'Create',
+    noHeroes: 'No heroes yet. Create your first one!',
+    noQuests: 'No quests yet. Add your first goal!',
+    noStages: 'No stages',
+    firstLevelAuto: 'First level will be created automatically...',
+    levelDone: 'Level completed \u2705',
+    stagesOf3: 'stages done',
+    levelsCompleted: 'levels completed',
+    completed: 'Completed',
+    stagesCount: 'stages',
+    season: 'Season',
+    seasonLevels: 'levels',
+    stageLabels: ['', 'Stage 1 \u2014 Start', 'Stage 2 \u2014 Deeper', 'Stage 3 \u2014 Finale'],
+    stageSubs: ['', 'Write down your first thoughts', 'Dive into the details', 'Summarize and lock in the result'],
+    textareaPh: 'Write your thoughts, plan, or anything...',
+    levelUp: 'Level',
+    heroStronger: 'Hero got stronger',
+    questPlural: function(n) {
+      return n === 1 ? 'quest' : 'quests';
+    }
+  }
+};
+
+let currentLang = localStorage.getItem('life-rpg-lang') || 'ru';
+
+function t(key) { return i18n[currentLang][key]; }
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('life-rpg-lang', lang);
+  document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
+  document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+  document.documentElement.lang = lang;
+  refreshUI();
+}
+
+function refreshUI() {
+  // Static labels
+  document.getElementById('main-title').textContent = t('title');
+  document.getElementById('main-subtitle').textContent = t('subtitle');
+  document.getElementById('heroes-section-title').textContent = t('yourHeroes');
+  document.getElementById('create-hero-btn').textContent = t('createHero');
+  document.getElementById('panel-home-btn').textContent = t('heroes');
+  document.getElementById('quests-section-title').textContent = t('quests');
+  document.getElementById('create-goal-btn').textContent = t('addQuest');
+  document.getElementById('levels-section-title').textContent = t('levels');
+  document.getElementById('stages-section-title').textContent = t('stages');
+  document.getElementById('stage-done-btn').textContent = t('done');
+  document.getElementById('stage-save-btn').textContent = t('save');
+  document.getElementById('stage-done-label').textContent = t('doneXP');
+  document.getElementById('stage-textarea').placeholder = t('textareaPh');
+  document.getElementById('modal-cancel-btn').textContent = t('cancel');
+  document.getElementById('modal-confirm-btn').textContent = t('create');
+
+  // Breadcrumb "Heroes" links
+  ['bc-heroes-link','bc-goal-heroes','bc-level-heroes','bc-stage-heroes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = t('heroes');
+  });
+
+  // Re-render current screen
+  const activeScreen = document.querySelector('.screen.active');
+  if (activeScreen) {
+    const id = activeScreen.id.replace('screen-','');
+    if (id === 'heroes') renderHeroes();
+    else if (id === 'hero') renderHeroScreen();
+    else if (id === 'goal') renderGoalScreen();
+    else if (id === 'level') renderLevelScreen();
+    else if (id === 'stage') renderStageScreen();
+  }
+  updateHeroPanel();
+}
+
 // ============================================================
 // STATE
 // ============================================================
@@ -557,7 +742,7 @@ let currentHeroId = null;
 let currentGoalId = null;
 let currentLevelId = null;
 let currentStageId = null;
-let modalMode = null; // 'hero' | 'goal'
+let modalMode = null;
 
 function loadState() {
   try {
@@ -575,8 +760,6 @@ function saveState() {
 // XP / LEVEL FORMULA
 // ============================================================
 function xpForLevel(lvl) {
-  // Level 1 needs 0, level 2 needs 100, level 3 needs 250, etc.
-  // Formula: cumulative XP to reach level n = 100 * (n-1) + 25 * (n-1) * (n-2)
   if (lvl <= 1) return 0;
   const n = lvl - 1;
   return 100 * n + 25 * n * (n - 1);
@@ -635,9 +818,7 @@ function getStage() {
 }
 
 const STAGE_XP = [0, 10, 25, 50];
-const STAGE_ICONS = ['', '📖', '💡', '⚡'];
-const STAGE_LABELS = ['', 'Этап 1 — Начало', 'Этап 2 — Глубже', 'Этап 3 — Финал'];
-const STAGE_SUBS = ['', 'Запиши свои первые мысли о задаче', 'Углубись в детали', 'Подведи итог и закрепи результат'];
+const STAGE_ICONS = ['', '\uD83D\uDCD6', '\uD83D\uDCA1', '\u26A1'];
 
 // ============================================================
 // SCREENS
@@ -658,8 +839,8 @@ function updateHeroPanel() {
   document.getElementById('panel-avatar').textContent = heroInitial(hero.name);
   document.getElementById('panel-hero-name').textContent = hero.name;
   const p = xpProgress(hero.xp);
-  document.getElementById('panel-level').textContent = 'Ур. ' + p.lvl;
-  document.getElementById('panel-xp-label').textContent = `${hero.xp} XP — до уровня ${p.lvl+1}: ${p.needed - p.current} XP`;
+  document.getElementById('panel-level').textContent = t('levelShort') + ' ' + p.lvl;
+  document.getElementById('panel-xp-label').textContent = `${hero.xp} XP \u2014 ${t('xpToLevel')} ${p.lvl+1}: ${p.needed - p.current} XP`;
   document.getElementById('panel-xp-fill').style.width = p.pct + '%';
 }
 
@@ -676,7 +857,7 @@ function goHome() {
 function renderHeroes() {
   const list = document.getElementById('heroes-list');
   if (!state.heroes.length) {
-    list.innerHTML = `<div class="empty-state"><div class="icon">🧙</div><p>Нет героев. Создай своего первого!</p></div>`;
+    list.innerHTML = `<div class="empty-state"><div class="icon">\uD83E\uDDD9</div><p>${t('noHeroes')}</p></div>`;
     return;
   }
   list.innerHTML = state.heroes.map(h => {
@@ -688,17 +869,11 @@ function renderHeroes() {
       </div>
       <div class="card-body">
         <div class="card-title">${esc(h.name)}</div>
-        <div class="card-sub">Уровень ${p.lvl} · ${h.xp} XP · ${goalCount} квест${pluralGoal(goalCount)}</div>
+        <div class="card-sub">${t('level')} ${p.lvl} \u00B7 ${h.xp} XP \u00B7 ${goalCount} ${t('questPlural')(goalCount)}</div>
       </div>
-      <div class="card-arrow">›</div>
+      <div class="card-arrow">\u203A</div>
     </div>`;
   }).join('');
-}
-
-function pluralGoal(n) {
-  if (n === 1) return '';
-  if (n >= 2 && n <= 4) return 'а';
-  return 'ов';
 }
 
 // ============================================================
@@ -718,19 +893,20 @@ function renderHeroScreen() {
   const hero = getHero();
   if (!hero) return;
   document.getElementById('bc-hero-name').textContent = hero.name;
+  document.getElementById('bc-heroes-link').textContent = t('heroes');
   document.getElementById('hero-screen-name').textContent = hero.name;
   document.getElementById('hero-big-avatar').textContent = heroInitial(hero.name);
   document.getElementById('hero-screen-desc').textContent = hero.desc || '';
   const p = xpProgress(hero.xp);
-  document.getElementById('hero-screen-level').textContent = 'Уровень ' + p.lvl;
+  document.getElementById('hero-screen-level').textContent = t('level') + ' ' + p.lvl;
   document.getElementById('hero-screen-xp').textContent = `${hero.xp} XP`;
   document.getElementById('hero-screen-xp-fill').style.width = p.pct + '%';
-  document.getElementById('hero-screen-xp-sub').textContent = `${p.current} / ${p.needed} до уровня ${p.lvl + 1}`;
+  document.getElementById('hero-screen-xp-sub').textContent = `${p.current} / ${p.needed} ${t('xpToLevel')} ${p.lvl + 1}`;
 
   const goals = hero.goals || [];
   const list = document.getElementById('goals-list');
   if (!goals.length) {
-    list.innerHTML = `<div class="empty-state"><div class="icon">🎯</div><p>Нет квестов. Добавь первую цель!</p></div>`;
+    list.innerHTML = `<div class="empty-state"><div class="icon">\uD83C\uDFAF</div><p>${t('noQuests')}</p></div>`;
     return;
   }
   list.innerHTML = goals.map(g => {
@@ -739,13 +915,13 @@ function renderHeroScreen() {
     const total = levels.length;
     return `<div class="card" onclick="openGoal('${g.id}')">
       <div class="card-icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)">
-        <span style="font-size:18px;">🎯</span>
+        <span style="font-size:18px;">\uD83C\uDFAF</span>
       </div>
       <div class="card-body">
         <div class="card-title">${esc(g.name)}</div>
-        <div class="card-sub">${done} / ${total} уровней завершено</div>
+        <div class="card-sub">${done} / ${total} ${t('levelsCompleted')}</div>
       </div>
-      <div class="card-arrow">›</div>
+      <div class="card-arrow">\u203A</div>
     </div>`;
   }).join('');
 }
@@ -766,6 +942,7 @@ function renderGoalScreen() {
   const hero = getHero();
   const goal = getGoal();
   if (!goal || !hero) return;
+  document.getElementById('bc-goal-heroes').textContent = t('heroes');
   document.getElementById('bc-goal-hero').textContent = hero.name;
   document.getElementById('bc-goal-name').textContent = goal.name;
   document.getElementById('goal-screen-name').textContent = goal.name;
@@ -776,7 +953,6 @@ function renderGoalScreen() {
   const seasonNum = Math.floor(doneLevels / 5) + 1;
   const seasonDone = doneLevels % 5;
 
-  // Season info
   const dots = Array.from({length: 5}, (_, i) => {
     let cls = 'dot';
     if (i < seasonDone) cls += ' done';
@@ -785,29 +961,29 @@ function renderGoalScreen() {
   }).join('');
   document.getElementById('season-info').innerHTML = `
     <div class="season-badge">
-      <span>🌟 Сезон ${seasonNum}</span>
+      <span>\uD83C\uDF1F ${t('season')} ${seasonNum}</span>
       <div class="season-progress-dots">${dots}</div>
-      <span style="color:var(--text)">${seasonDone} / 5 уровней</span>
+      <span style="color:var(--text)">${seasonDone} / 5 ${t('seasonLevels')}</span>
     </div>`;
 
   const list = document.getElementById('levels-list');
   if (!levels.length) {
-    list.innerHTML = `<div class="empty-state"><div class="icon">📜</div><p>Первый уровень создастся автоматически...</p></div>`;
+    list.innerHTML = `<div class="empty-state"><div class="icon">\uD83D\uDCDC</div><p>${t('firstLevelAuto')}</p></div>`;
     return;
   }
   list.innerHTML = levels.map(l => {
     const stagesDone = (l.stages || []).filter(s => s.done).length;
-    const icon = l.done ? '✅' : (stagesDone > 0 ? '🔄' : '🔓');
-    const sub = l.done ? 'Завершён' : `${stagesDone} / 3 этапа`;
+    const icon = l.done ? '\u2705' : (stagesDone > 0 ? '\uD83D\uDD04' : '\uD83D\uDD13');
+    const sub = l.done ? t('completed') : `${stagesDone} / 3 ${t('stagesCount')}`;
     return `<div class="card" onclick="openLevel('${l.id}')">
       <div class="card-icon" style="background:linear-gradient(135deg,#1e1e35,#2a2a4a)">
         <span style="font-size:16px;">${icon}</span>
       </div>
       <div class="card-body">
-        <div class="card-title">Уровень ${l.num}</div>
+        <div class="card-title">${t('level')} ${l.num}</div>
         <div class="card-sub">${sub}</div>
       </div>
-      <div class="card-arrow">›</div>
+      <div class="card-arrow">\u203A</div>
     </div>`;
   }).join('');
 }
@@ -830,33 +1006,34 @@ function renderLevelScreen() {
   const level = getLevel();
   if (!level || !goal || !hero) return;
 
+  document.getElementById('bc-level-heroes').textContent = t('heroes');
   document.getElementById('bc-level-hero').textContent = hero.name;
   document.getElementById('bc-level-goal').textContent = goal.name;
-  document.getElementById('bc-level-name').textContent = 'Уровень ' + level.num;
+  document.getElementById('bc-level-name').textContent = t('level') + ' ' + level.num;
   document.getElementById('level-number-badge').textContent = level.num;
-  document.getElementById('level-screen-title').textContent = `Уровень ${level.num}`;
+  document.getElementById('level-screen-title').textContent = `${t('level')} ${level.num}`;
   const stages = level.stages || [];
   const done = stages.filter(s => s.done).length;
-  document.getElementById('level-screen-sub').textContent = level.done ? 'Уровень завершён ✅' : `${done} / 3 этапа выполнено`;
+  document.getElementById('level-screen-sub').textContent = level.done ? t('levelDone') : `${done} / 3 ${t('stagesOf3')}`;
 
   const list = document.getElementById('stages-list');
   if (!stages.length) {
-    list.innerHTML = `<div class="empty-state"><div class="icon">📖</div><p>Нет этапов</p></div>`;
+    list.innerHTML = `<div class="empty-state"><div class="icon">\uD83D\uDCD6</div><p>${t('noStages')}</p></div>`;
     return;
   }
   list.innerHTML = stages.map(s => {
     const xp = STAGE_XP[s.num];
-    const icon = s.done ? '✅' : STAGE_ICONS[s.num];
-    const sub = s.done ? `+${xp} XP получено` : `+${xp} XP`;
+    const icon = s.done ? '\u2705' : STAGE_ICONS[s.num];
+    const sub = s.done ? `+${xp} ${t('xpReceived')}` : `+${xp} XP`;
     return `<div class="card" onclick="openStage('${s.id}')">
       <div class="card-icon" style="background:${s.done ? 'rgba(16,185,129,0.2)' : 'var(--surface2)'}; border: 1px solid ${s.done ? 'rgba(16,185,129,0.4)' : 'var(--border)'}">
         <span style="font-size:18px;">${icon}</span>
       </div>
       <div class="card-body">
-        <div class="card-title">${STAGE_LABELS[s.num]}</div>
+        <div class="card-title">${t('stageLabels')[s.num]}</div>
         <div class="card-sub">${sub}</div>
       </div>
-      <div class="card-arrow">›</div>
+      <div class="card-arrow">\u203A</div>
     </div>`;
   }).join('');
 }
@@ -877,14 +1054,15 @@ function renderStageScreen() {
   const stage = getStage();
   if (!stage) return;
 
+  document.getElementById('bc-stage-heroes').textContent = t('heroes');
   document.getElementById('bc-stage-hero').textContent = hero.name;
   document.getElementById('bc-stage-goal').textContent = goal.name;
-  document.getElementById('bc-stage-level').textContent = 'Уровень ' + level.num;
-  document.getElementById('bc-stage-name').textContent = STAGE_LABELS[stage.num];
+  document.getElementById('bc-stage-level').textContent = t('level') + ' ' + level.num;
+  document.getElementById('bc-stage-name').textContent = t('stageLabels')[stage.num];
   document.getElementById('stage-icon').textContent = STAGE_ICONS[stage.num];
-  document.getElementById('stage-screen-title').textContent = STAGE_LABELS[stage.num];
-  document.getElementById('stage-screen-sub').textContent = STAGE_SUBS[stage.num];
-  document.getElementById('stage-xp-badge').textContent = `+${STAGE_XP[stage.num]} XP за выполнение`;
+  document.getElementById('stage-screen-title').textContent = t('stageLabels')[stage.num];
+  document.getElementById('stage-screen-sub').textContent = t('stageSubs')[stage.num];
+  document.getElementById('stage-xp-badge').textContent = `+${STAGE_XP[stage.num]} ${t('xpForCompletion')}`;
 
   const ta = document.getElementById('stage-textarea');
   const doneBtn = document.getElementById('stage-done-btn');
@@ -892,6 +1070,10 @@ function renderStageScreen() {
   const doneLabel = document.getElementById('stage-done-label');
 
   ta.value = stage.text || '';
+  doneBtn.textContent = t('done');
+  saveBtn.textContent = t('save');
+  doneLabel.textContent = t('doneXP');
+
   if (stage.done) {
     doneBtn.disabled = true;
     saveBtn.style.display = 'inline-flex';
@@ -917,25 +1099,20 @@ function completeStage() {
 
   addXP(currentHeroId, STAGE_XP[stage.num], document.getElementById('stage-done-btn'));
 
-  // Check if level done (all 3 stages done)
   const allDone = level.stages.length === 3 && level.stages.every(s => s.done);
   if (allDone) {
     level.done = true;
-    // Create next level
     const nextNum = (goal.levels[goal.levels.length - 1]?.num || 0) + 1;
     goal.levels.push(createLevel(nextNum));
   } else if (stage.num < 3) {
-    // Create next stage
     level.stages.push(createStage(stage.num + 1));
   }
 
   saveState();
   renderStageScreen();
 
-  // Auto navigate to next
   setTimeout(() => {
     if (allDone) {
-      // Go to the new level
       const newLevel = goal.levels[goal.levels.length - 1];
       currentLevelId = newLevel.id;
       currentStageId = newLevel.stages[0].id;
@@ -956,8 +1133,8 @@ function saveStageText() {
   stage.text = document.getElementById('stage-textarea').value;
   saveState();
   const btn = document.getElementById('stage-save-btn');
-  btn.textContent = 'Сохранено ✓';
-  setTimeout(() => { btn.textContent = 'Сохранить'; }, 1500);
+  btn.textContent = t('saved');
+  setTimeout(() => { btn.textContent = t('save'); }, 1500);
 }
 
 // ============================================================
@@ -988,10 +1165,10 @@ function createStage(num) {
 // ============================================================
 function openCreateHero() {
   modalMode = 'hero';
-  document.getElementById('modal-title').textContent = '🧙 Новый герой';
-  document.getElementById('modal-name').placeholder = 'Имя героя';
+  document.getElementById('modal-title').textContent = t('newHero');
+  document.getElementById('modal-name').placeholder = t('heroNamePh');
   document.getElementById('modal-desc').style.display = 'block';
-  document.getElementById('modal-desc').placeholder = 'Описание (необязательно)';
+  document.getElementById('modal-desc').placeholder = t('descPh');
   document.getElementById('modal-name').value = '';
   document.getElementById('modal-desc').value = '';
   document.getElementById('modal-overlay').classList.remove('hidden');
@@ -1000,10 +1177,10 @@ function openCreateHero() {
 
 function openCreateGoal() {
   modalMode = 'goal';
-  document.getElementById('modal-title').textContent = '🎯 Новый квест';
-  document.getElementById('modal-name').placeholder = 'Название цели';
+  document.getElementById('modal-title').textContent = t('newQuest');
+  document.getElementById('modal-name').placeholder = t('goalNamePh');
   document.getElementById('modal-desc').style.display = 'block';
-  document.getElementById('modal-desc').placeholder = 'Описание (необязательно)';
+  document.getElementById('modal-desc').placeholder = t('descPh');
   document.getElementById('modal-name').value = '';
   document.getElementById('modal-desc').value = '';
   document.getElementById('modal-overlay').classList.remove('hidden');
@@ -1037,7 +1214,6 @@ function confirmModal() {
     document.getElementById('modal-overlay').classList.add('hidden');
     renderHeroScreen();
     openGoal(goal.id);
-    // Auto open first stage
     const firstLevel = goal.levels[0];
     if (firstLevel) {
       currentLevelId = firstLevel.id;
@@ -1074,7 +1250,7 @@ function showXPPopup(amount, refEl) {
 function showLevelUp(lvl) {
   const el = document.createElement('div');
   el.className = 'levelup-banner';
-  el.innerHTML = `<div class="big">⬆️ Уровень ${lvl}!</div><div class="sub">Герой стал сильнее</div>`;
+  el.innerHTML = `<div class="big">\u2B06\uFE0F ${t('levelUp')} ${lvl}!</div><div class="sub">${t('heroStronger')}</div>`;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2100);
 }
@@ -1089,8 +1265,8 @@ function esc(s) {
 // Keyboard support
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !document.getElementById('modal-overlay').classList.contains('hidden')) {
-    const t = e.target;
-    if (t.tagName === 'INPUT' || (t.tagName === 'TEXTAREA' && !e.shiftKey)) {
+    const tgt = e.target;
+    if (tgt.tagName === 'INPUT' || (tgt.tagName === 'TEXTAREA' && !e.shiftKey)) {
       e.preventDefault();
       confirmModal();
     }
@@ -1103,6 +1279,7 @@ document.addEventListener('keydown', e => {
 // ============================================================
 // INIT
 // ============================================================
+setLang(currentLang);
 renderHeroes();
 </script>
 </body>
